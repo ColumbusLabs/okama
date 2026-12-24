@@ -819,11 +819,12 @@ class PortfolioDCF:
                 self.cashflow_parameters.initial_investment = last_backtest_value
                 if self.cashflow_parameters.NAME == "fixed_amount":
                     # calculate the cash flow size after backtesting period
-                    months = helpers.Date.get_difference_in_months(self.parent.last_date, self.parent.first_date).n
-                    years = months / settings._MONTHS_PER_YEAR
+                    # Months covered by the backtest, including the first month.
+                    months = helpers.Date.get_difference_in_months(self.parent.last_date, self.parent.first_date).n + 1
                     if self.cashflow_parameters.frequency != "none":
-                        periods = years / settings.frequency_periods_per_year[self.cashflow_parameters.frequency]
-                        self.cashflow_parameters.amount *= (1.0 + self.cashflow_parameters.indexation) ** periods
+                        # indexation is an annual rate, so scale by the elapsed years.
+                        years = months / settings._MONTHS_PER_YEAR
+                        self.cashflow_parameters.amount *= (1.0 + self.cashflow_parameters.indexation) ** years
                 s2 = self.monte_carlo_wealth(discounting="fv", include_negative_values=False)
                 for s in s2:
                     s2[s].plot(legend=None, ax=ax)
